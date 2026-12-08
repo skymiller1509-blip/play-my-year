@@ -1,0 +1,25 @@
+# Play My Year — Netlify Unwrapped Week 2 (Year in review)
+# Primitives: Netlify AI Gateway (level design) + Netlify Database (games, runs, leaderboards).
+# Functions live in netlify/functions (TypeScript, latest format).
+# Database migrations live in netlify/database/migrations and are applied on deploy.
+
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  directory = "netlify/functions"
+
+# SPA fallback: /play/:slug and /wall are client-side routes.
+[[redirects]]
+  from = "/play/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/wall"
+  to = "/index.html"
+  status = 200
