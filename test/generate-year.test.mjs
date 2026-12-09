@@ -62,7 +62,7 @@ test("schema-invalid JSON first, valid second: retries and succeeds", async () =
   assert.equal(year.levels.length, 12);
 });
 
-test("two bad responses: throws", async () => {
+test("bad responses: throws after retries", async () => {
   await assert.rejects(
     generateYearWithClient(mockClient(["garbage", "also garbage"]), ANSWERS),
     /could not produce a valid year/i,
