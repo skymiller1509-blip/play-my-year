@@ -17,6 +17,26 @@ export default async (_req: Request, _context: Context): Promise<Response> => {
     return err(e instanceof Error ? e.message : "Database unavailable.", 503);
   }
   try {
+    // Make sure the tables exist even if the deploy-time migration did not run.
+    await db.sql`
+      CREATE TABLE IF NOT EXISTS games (
+        id TEXT PRIMARY KEY,
+        owner_name TEXT NOT NULL,
+        title TEXT NOT NULL,
+        year_json JSONB NOT NULL,
+        plays INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`;
+    await db.sql`
+      CREATE TABLE IF NOT EXISTS runs (
+        id BIGSERIAL PRIMARY KEY,
+        game_id TEXT NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+        player_name TEXT NOT NULL,
+        time_ms INTEGER NOT NULL CHECK (time_ms > 0),
+        score INTEGER NOT NULL DEFAULT 0,
+        completed BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`;
     let inserted = 0;
     for (const s of SAMPLE_YEARS) {
       const rows = await db.sql<{ inserted: number }>`
@@ -30,6 +50,10 @@ export default async (_req: Request, _context: Context): Promise<Response> => {
     const total = await db.sql<{ n: string }>`SELECT COUNT(*) AS n FROM games`;
     return json({ inserted, total: Number(total[0]?.n ?? 0) });
   } catch (e) {
-    return err(`Could not seed the wall: ${e instanceof Error ? e.message : String(e)}`, 500);
+    const detail =
+      e instanceof Error
+        ? `${e.message} | cause: ${(e as Error & { cause?: { message?: string } }).cause?.message ?? (e as Error & { cause?: unknown }).cause ?? "n/a"} | code: ${(e as Error & { code?: unknown }).code ?? "n/a"}`
+        : String(e);
+    return err(`Could not seed the wall: ${detail}`, 500);
   }
 };
