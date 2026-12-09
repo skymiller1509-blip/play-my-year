@@ -5,7 +5,7 @@ Prepared for Eddie. Week 2 closes **Tue 15 Dec 2026, 08:59 WAT**. No production 
 - Theme: **Year in review**
 - Primitives: **Netlify AI Gateway** + **Netlify Database**
 - Live site: [LIVE URL — set after deploy]
-- Repo: https://github.com/skymiller1509-blip/play-my-year (created by Eddie 8 Dec 2026, public, verified live; code NOT pushed yet)
+- Repo: https://github.com/skymiller1509-blip/play-my-year (created by Eddie 8 Dec 2026, public; code pushed 8 Dec 2026 — 40 files, 41 commits, latest 12aa1c70, verified live 9 Dec 2026)
 - Demo video: [VIDEO LINK — 60-90s, record after deploy]
 
 ## Submit-form values (copy-paste)
@@ -44,7 +44,7 @@ Prepared for Eddie. Week 2 closes **Tue 15 Dec 2026, 08:59 WAT**. No production 
 
 ## Eddie's steps (only she can do these)
 
-1. Repo already created: https://github.com/skymiller1509-blip/play-my-year (public). Push the code (Mabel was told not to push).
+1. Repo already created: https://github.com/skymiller1509-blip/play-my-year (public). Code already pushed 8 Dec 2026 — nothing to push.
 2. Import it into Netlify (publish `dist`, build `npm run build`, Node 24).
 3. After the first production deploy: enable AI on the site in the Netlify dashboard, confirm the Database is provisioned.
 4. `POST /api/seed-wall` once.
