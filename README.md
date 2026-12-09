@@ -42,7 +42,7 @@ NETLIFY_DB_URL=postgresql://pmy:pmy-local@localhost:5432/playmyyear npm test
 
 ## Deploy (Eddie's steps)
 
-1. Repo already created by Eddie 8 Dec 2026: https://github.com/skymiller1509-blip/play-my-year (public). Push this code to it.
+1. Repo already created by Eddie 8 Dec 2026: https://github.com/skymiller1509-blip/play-my-year (public). Code already pushed 8 Dec 2026 — nothing to push.
 2. Import it into Netlify (publish directory `dist`, build command `npm run build`, Node 24).
 3. After the **first production deploy**, enable AI on the site in the Netlify dashboard (AI Gateway activates only after a production deploy) and confirm the Database is provisioned (it is automatic once `@netlify/database` is installed and migrations exist).
 4. `POST /api/seed-wall` once to seed the Wall with 6 sample years.
