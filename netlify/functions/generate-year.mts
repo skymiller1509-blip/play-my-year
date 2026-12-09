@@ -30,10 +30,10 @@ const SYSTEM_PROMPT = `You are a warm, funny game narrator designing a retro pix
 function userPrompt(a: YearAnswers): string {
   return `Turn this person's 2026 into a 12-level platformer. Reply with JSON only, exactly this shape:
 {"title": string, "theme": {"palette": [3 hex colours matching the year's mood]}, "levels": [exactly 12, one per month January..December], "boss": {...}, "ending": {...}}
-Each level: {"month": "January", "name": short level name, "story": one funny line, max 80 chars, "difficulty": 1-5, "terrain": one of city|forest|ice|desert|space|ocean|office|night, "enemies": 1-3 of {"name": named after a struggle, "type": walker|flyer|jumper}, "powerup": {"name": named after a win or what kept them going, "effect": speed|jump|shield|double}, "collectible": short name}
+Each level: {"month": "January", "name": short level name, "story": one funny line, max 80 chars, "difficulty": 1-5, "terrain": one of city|forest|ice|desert|space|ocean|office|night, "enemies": 1-3 of {"name": named after a struggle, "type": walker|flyer|jumper} (never 0, never []), "powerup": {"name": named after a win or what kept them going, "effect": speed|jump|shield|double}, "collectible": short name}
 Boss: {"name": from the moment that almost broke them, "taunt": one line, "attackPattern": charge|rain|split, "hp": 3-6, "defeatLine": one warm line}
 Ending: {"headline": short, "message": two warm sentences, "word": their one word}
-Rules: the best month is the EASIEST level (difficulty 1) and the worst month is the HARDEST (difficulty 5). Difficulty rises and falls with the year, never all 5s. Stories are funny, never cruel about real pain.
+Rules: the best month is the EASIEST level (difficulty 1) and the worst month is the HARDEST (difficulty 5). Difficulty rises and falls with the year, never all 5s. Every level MUST have 1 to 3 enemies. Never return an empty enemies array. If a month had no real struggle, name the enemy after a small annoyance from that month. Stories are funny, never cruel about real pain.
 
 The answers:
 - Name/nickname: ${a.name}
@@ -66,15 +66,16 @@ export async function generateYearWithClient(
   answers: YearAnswers,
 ): Promise<GeneratedYear> {
   let lastError: unknown = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let extraNote = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
     const completion = await client.chat.completions.create({
       model: MODEL,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: userPrompt(answers) },
+        { role: "user", content: userPrompt(answers) + extraNote },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.9,
+      temperature: 0.7,
       max_tokens: 4000,
     });
     const text = completion.choices[0]?.message?.content ?? "";
@@ -83,10 +84,15 @@ export async function generateYearWithClient(
       return yearSchema.parse(parsed);
     } catch (e) {
       lastError = e;
+      // Feed the exact validation failure back so the next try fixes it
+      // instead of rolling the same mistake again (live failure 9 Dec 2026:
+      // the model twice returned an empty enemies array on one level).
+      const detail = e instanceof Error ? e.message : String(e);
+      extraNote = `\n\nYour previous reply failed validation. Fix exactly this and return the full JSON again: ${detail.slice(0, 500)}`;
     }
   }
   throw new Error(
-    `The level designer could not produce a valid year after 2 tries: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
+    `The level designer could not produce a valid year after 3 tries: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
   );
 }
 
